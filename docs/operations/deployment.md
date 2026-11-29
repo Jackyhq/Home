@@ -28,7 +28,7 @@ GitHub Actions 只负责持续集成检查，不发布网站。推送到 `main` 
 
 `pnpm deploy:cf`、`pnpm deploy:esa` 与 `pnpm deploy:vercel` 都会先从 `photos-manifest.json` v9 按拍摄时间 `dateTaken` 提取最新 30 张相片，在各自的临时构建工作区生成并校验 version=2 快照，然后构建对应站点版本。`deploy:vercel` 复用 `deploy:esa`，用于 Vercel 的 Production 与 Preview 部署。普通 `pnpm build` 与 GitHub CI 不执行同步；平台构建不会把刷新后的快照回写 Git 仓库。
 
-摄影上游更新本身不会触发首页部署。相片更新后，应重新运行需要刷新的平台部署；相片以拍摄时间排序，新上传但拍摄日期较早的相片未必出现在最前。页脚日期与 commit 表示页面构建时间和源码版本，不表示相片快照更新时间。Vercel 的单次部署 URL 保留该次构建产物，重新部署不会改写旧 URL；查看最新 Production 部署使用稳定别名 `https://jackyw.vercel.app`，Preview 使用对应分支的稳定别名。
+摄影上游更新本身不会触发首页部署。相片更新后，应重新运行需要刷新的平台部署；相片以拍摄时间排序，新上传但拍摄日期较早的相片未必出现在最前。页脚日期与 commit 表示页面构建时间（统一按 UTC 日期）和源码版本，不表示相片快照更新时间。Vercel 的单次部署 URL 保留该次构建产物，重新部署不会改写旧 URL；查看最新 Production 部署使用稳定别名 `https://jackyw.vercel.app`，Preview 使用对应分支的稳定别名。
 
 同步下载上限为 5MiB，最终快照上限为 64KiB；输出只保留首页需要的公开字段，完整清单里的 EXIF、GPS、原图地址和存储键不会进入部署产物。manifest 版本不受支持、少于 30 张相片、全量 ID 重复、入选数据不完整或输出不符合 v2 schema 时，对应平台构建会在发布前停止，最后一次成功版本保持不变。具体转换与隐私边界见[摄影清单与首页相片快照契约](../featured-photos-api-contract.md)。
 
