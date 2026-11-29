@@ -57,7 +57,7 @@ Vercel：
 - 构建输出目录：`dist`
 - 稳定 Production 别名：`jackyw.vercel.app`；canonical 与语言切换继续使用两个正式域名
 
-ESA 的安装命令、构建命令和静态资源目录同时保存在仓库根目录的 `esa.jsonc` 中；该文件是这些字段的权威配置并覆盖控制台同名设置。Vercel 的框架预设、安装命令、构建命令和输出目录保存在根目录的 `vercel.json` 中，避免默认 `pnpm build` 只使用旧快照。Cloudflare 固定使用 `NODE_VERSION=24` 与 `PNPM_VERSION=10.19.0` 构建变量。
+ESA 的安装命令、构建命令和静态资源目录同时保存在仓库根目录的 `esa.jsonc` 中；该文件是这些字段的权威配置并覆盖控制台同名设置。Vercel 的框架预设、安装命令、构建命令和输出目录保存在根目录的 `vercel.json` 中，避免默认 `pnpm build` 只使用旧快照。Cloudflare 固定使用 `NODE_VERSION=24` 与 `PNPM_VERSION=10.34.9` 构建变量。
 
 `jackyw.cn` 以 `zh-CN` 为文档主语言，保留 Welcome 双语文案、英文展示级章节标题与中文副标题；导航、About 正文、相片数量提示、摄影入口和相片标题使用中文；`jackyw.uk` 以 `en` 为文档语言，只输出英文界面与正文。两版均使用自指 canonical，并互相声明 `hreflang=zh-CN`、`hreflang=en` 与指向中文版的 `x-default`，同时提供显式站点切换链接。相片清单固定为 `https://photo.jackyw.cn/photos-manifest.json`。作者的统计 ID、域名与身份信息维护在 `src/content/personal.ts`，由 `src/config/site.ts` 组装；客户端只在对应的规范主机名下加载统计脚本。
 

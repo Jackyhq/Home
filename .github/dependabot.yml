@@ -9,10 +9,10 @@ updates:
       - dependency-name: typescript
         versions: [">=7.0.0"]
     groups:
-      production-dependencies:
-        dependency-type: production
-      development-dependencies:
-        dependency-type: development
+      # One weekly PR: separate groups both rewrite pnpm-lock.yaml and conflict after either merges.
+      npm-dependencies:
+        patterns:
+          - "*"
 
   - package-ecosystem: github-actions
     directory: /

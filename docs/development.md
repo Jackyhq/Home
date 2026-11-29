@@ -5,7 +5,7 @@
 ## 前置条件
 
 - 仓库默认使用 Node.js 24（见 `.nvmrc`）；`package.json` 要求 Node.js `>=22.23.4 <25`，最低版本与 Astro 的运行时要求一致。
-- pnpm 10.19.0，建议通过 Corepack 使用。
+- pnpm 10.34.9，建议通过 Corepack 使用。
 - Playwright 浏览器测试套件所需的 Chromium。
 
 ```sh
@@ -41,17 +41,21 @@ pnpm exec playwright install chromium
 
 设置 `PLAYWRIGHT_BASE_URL` 可测试已经运行的部署；在此模式下，Playwright 不会启动本地 `dist/` 服务器。分析脚本检查按受测页面的主机名判断是否应发起加载请求，正式规范域名与本地预览都可使用；请求仍会被测试拦截，不发送正式分析数据。设置 `PW_VERBOSE=1` 可输出带名称的本地测试结果。
 
+开发服务器监听 `0.0.0.0`，默认额外允许主机名 `terminal.local`。设置 `ASTRO_ALLOWED_HOSTS`（逗号分隔）可替换该列表，例如 `ASTRO_ALLOWED_HOSTS=my-mac.local pnpm dev`。
+
 `pnpm dev` 在未设置 `SITE_LOCALE` 时解析为 `zh-CN`。语言切换链接始终指向两个正式域名，因此本地双版本检查应分别启动相应环境，或先运行 `pnpm build` 后分别提供 `dist/` 与 `dist-en/`。直接运行 `pnpm test:e2e:dist` 或 `pnpm test:e2e:en` 前必须确认对应产物是本次变更生成的最新版本。
 
 ## 依赖安全维护
 
+Dependabot 每周把全部 npm 依赖合并为一个拉取请求；生产与开发依赖分组会同时改写 `pnpm-lock.yaml`，合并其中一个后另一个必然冲突。`packageManager` 锁定的 pnpm 版本应与 Dependabot 使用的 pnpm 保持同一锁文件格式（包括原生包的 `libc` 字段），否则本地 `pnpm install` 会改写大量锁文件条目。
+
 TypeScript 当前使用 `^6.0.3`。`astro check` 使用的 `@astrojs/check` 需要 TypeScript 的程序接口，当前兼容 TypeScript 5 和 6，尚不兼容 TypeScript 7。因此 Dependabot 暂时忽略 TypeScript `>=7.0.0` 的更新；待[上游兼容支持](https://github.com/withastro/roadmap/discussions/1321)就绪并通过双版本验证后再解除限制。
 
-当前工具链基线为 Astro `7.4.12`、Vite `8.3.8`、Sharp `0.35.5`、smol-toml `1.9.1` 与 source-map-js `1.2.4`。Sharp 的 macOS arm64 预构建包链接 libheif `1.23.5` 和 librsvg `2.63.2`。`package.json` 与 `pnpm-lock.yaml` 共同维护该基线。Astro 内容加载器与 frontmatter 共用 `@astrojs/internal-helpers/yaml`，由 `yaml` 的别名展开限制保护。
+当前工具链基线为 Astro `7.4.13`、Vite `8.3.8`、Sharp `0.35.5`、smol-toml `1.9.1` 与 source-map-js `1.2.4`。Sharp 的 macOS arm64 预构建包链接 libheif `1.23.5` 和 librsvg `2.63.2`。`package.json` 与 `pnpm-lock.yaml` 共同维护该基线。Astro 内容加载器与 frontmatter 共用 `@astrojs/internal-helpers/yaml`，由 `yaml` 的别名展开限制保护。
 
 当前 Astro 版本包含动态标签名与 Node 适配器图片端点的安全修复。[动态标签名公告](https://github.com/advisories/GHSA-mh32-jxcr-mh9f) · [图片端点公告](https://github.com/advisories/GHSA-r3h5-4585-7x3w)
 
-锁文件当前解析到 Undici `8.13.0`、fast-uri `3.1.9` 与 devalue `6.0.3`。Undici 由 Astro 的 unifont 引入，fast-uri 由 `@astrojs/check` 的 YAML 语言服务经 ajv 引入，devalue 由 Astro 引入。fast-uri `3.1.9` 包含四项 URI 解析与规范化修复，可在 ajv 已声明的版本范围内更新锁文件。项目产物为静态页面，这些依赖属于构建与开发工具链。[fast-uri 3.1.9 发布说明](https://github.com/fastify/fast-uri/releases/tag/v3.1.9)
+锁文件当前解析到 Undici `8.13.1`、fast-uri `3.1.9` 与 devalue `6.0.3`。Undici 由 Astro 的 unifont 引入，fast-uri 由 `@astrojs/check` 的 YAML 语言服务经 ajv 引入，devalue 由 Astro 引入。fast-uri `3.1.9` 包含四项 URI 解析与规范化修复，可在 ajv 已声明的版本范围内更新锁文件。项目产物为静态页面，这些依赖属于构建与开发工具链。[fast-uri 3.1.9 发布说明](https://github.com/fastify/fast-uri/releases/tag/v3.1.9)
 
 Vite 内置的 launch-editor 已更新到 `2.14.2`，覆盖 Windows 路径规范化、百分号命令展开和 WSL 编辑器参数处理的三条告警；单独覆盖 launch-editor 依赖不能替换 Vite 内置代码。回归测试对锁定 Vite 包中的实际辅助函数模拟 Windows 与 WSL 环境，不启动真实编辑器。
 
