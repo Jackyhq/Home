@@ -35,27 +35,18 @@ const resolveCommitSha = () => {
   throw new Error('Unable to resolve the source commit SHA for the site footer.');
 };
 
-const getShanghaiDateParts = (date: Date) => {
-  const parts = new Intl.DateTimeFormat('zh-CN-u-nu-latn', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  }).formatToParts(date);
-  const value = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((part) => part.type === type)?.value ?? '';
-
-  return {
-    year: value('year'),
-    month: value('month'),
-    day: value('day'),
-  };
-};
+// The footer build date is always the UTC calendar date, so every platform,
+// build machine and locale shows the same day for the same build.
+const getUtcDateParts = (date: Date) => ({
+  year: String(date.getUTCFullYear()),
+  month: String(date.getUTCMonth() + 1),
+  day: String(date.getUTCDate()),
+});
 
 export const getBuildMetadata = (buildTime = new Date()) => {
   const commitSha = resolveCommitSha();
   const shortCommitSha = commitSha.slice(0, 6);
-  const { year, month, day } = getShanghaiDateParts(buildTime);
+  const { year, month, day } = getUtcDateParts(buildTime);
   const buildDateIso = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
 
   return {
