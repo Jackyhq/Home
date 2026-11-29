@@ -4,7 +4,7 @@ import { personalContent } from '../content/personal';
 export interface SiteContent {
   layout: {
     skipLink: string;
-    siteIcon: string;
+    socialImageAlt: string;
   };
   navigation: {
     menu: string;
@@ -36,13 +36,21 @@ export interface SiteContent {
     buildLabel: string;
     commitTitle: string;
   };
+  notFound: {
+    title: string;
+    description: string;
+    kicker: string;
+    heading: string;
+    body: string;
+    homeLink: string;
+  };
 }
 
 export const localizedContent = {
   'zh-CN': {
     layout: {
       skipLink: '跳到主要内容',
-      siteIcon: '个人主页图标',
+      socialImageAlt: '个人主页分享图：Jacky 的插画头像与标语“日常，值得多看一眼。”',
     },
     navigation: {
       menu: '菜单',
@@ -72,11 +80,19 @@ export const localizedContent = {
       buildLabel: '构建于',
       commitTitle: '查看提交',
     },
+    notFound: {
+      title: '页面不存在 | Jackywhq',
+      description: '你访问的页面不存在或已经移动。',
+      kicker: '404 / 页面不存在',
+      heading: '这里什么也没有。',
+      body: '你访问的页面不存在或已经移动。回到首页，看看别的吧。',
+      homeLink: '返回首页',
+    },
   },
   en: {
     layout: {
       skipLink: 'Skip to content',
-      siteIcon: 'personal homepage icon',
+      socialImageAlt: 'personal website preview: illustrated portrait of Jacky with the tagline “A closer look at the everyday.”',
     },
     navigation: {
       menu: 'Menu',
@@ -105,6 +121,14 @@ export const localizedContent = {
     footer: {
       buildLabel: 'Built on',
       commitTitle: 'View commit',
+    },
+    notFound: {
+      title: 'Page not found | Jackywhq',
+      description: 'The page you are looking for does not exist or has moved.',
+      kicker: '404 / Not found',
+      heading: 'Nothing to see here.',
+      body: 'The page you are looking for does not exist or has moved. Head back home and take a look around.',
+      homeLink: 'Back to home',
     },
   },
 } as const satisfies Record<SiteLocale, SiteContent>;

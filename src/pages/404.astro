@@ -1,0 +1,76 @@
+---
+import { Icon } from 'astro-icon/components';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { currentLocale, localeSite, siteContent } from '../i18n';
+
+const { notFound } = siteContent;
+---
+
+<BaseLayout title={notFound.title} description={notFound.description} noindex>
+  <main id="main-content" class="not-found" lang={currentLocale}>
+    <div class="not-found-copy">
+      <p class="welcome-kicker">{notFound.kicker}</p>
+      <h1>{notFound.heading}</h1>
+      <p class="not-found-body">{notFound.body}</p>
+      <a class="not-found-home" href={`${localeSite.url}/`}>
+        <span>{notFound.homeLink}</span>
+        <Icon name="ph:arrow-right" size={20} aria-hidden="true" />
+      </a>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: flex;
+    min-height: 100svh;
+    padding: clamp(6rem, 12vh, 9rem) var(--page-gutter);
+    color: var(--color-paper);
+    background: var(--color-ink);
+  }
+
+  .not-found-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: min(100%, var(--page-width));
+    margin-inline: auto;
+  }
+
+  .not-found h1 {
+    max-width: 14ch;
+    margin-top: clamp(1.35rem, 2.5vh, 2.2rem);
+    font-size: clamp(2.2rem, 8.5vw, 7.5rem);
+    font-weight: 700;
+    letter-spacing: var(--letter-spacing-display-hero);
+    line-height: var(--line-height-display-hero);
+  }
+
+  .not-found-body {
+    max-width: 34em;
+    margin-top: clamp(1.4rem, 3vh, 2.4rem);
+    color: var(--color-on-ink-body);
+    font-size: var(--font-size-primary-copy);
+  }
+
+  .not-found-home {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    align-self: flex-start;
+    margin-top: clamp(1.8rem, 4vh, 3rem);
+    padding-block: 0.4rem;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+    border-bottom: 1px solid currentColor;
+  }
+
+  .not-found-home:hover,
+  .not-found-home:focus-visible {
+    color: var(--color-paper);
+  }
+</style>
