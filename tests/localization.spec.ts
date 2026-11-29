@@ -14,8 +14,11 @@ const expected = isEnglish
       ogAlternateLocale: 'zh_CN',
       ogLocale: 'en_GB',
       robotsSitemap: 'https://jackyw.uk/sitemap-index.xml',
-      socialImage: 'https://jackyw.uk/apple-touch-icon.png',
-      socialImageAlt: 'Jackywhq personal homepage icon',
+      socialImage: 'https://jackyw.uk/og-image-en.png',
+      notFoundHeading: 'Nothing to see here.',
+      notFoundHomeLink: 'Back to home',
+      notFoundTitle: 'Page not found | Jackywhq',
+      socialImageAlt: 'Jackywhq personal website preview: illustrated portrait of Jacky with the tagline “A closer look at the everyday.”',
       title: 'Jackywhq | Personal Website',
     }
   : {
@@ -29,8 +32,11 @@ const expected = isEnglish
       ogAlternateLocale: 'en_GB',
       ogLocale: 'zh_CN',
       robotsSitemap: 'https://jackyw.cn/sitemap-index.xml',
-      socialImage: 'https://jackyw.cn/apple-touch-icon.png',
-      socialImageAlt: 'Jackywhq 个人主页图标',
+      socialImage: 'https://jackyw.cn/og-image-zh.png',
+      notFoundHeading: '这里什么也没有。',
+      notFoundHomeLink: '返回首页',
+      notFoundTitle: '页面不存在 | Jackywhq',
+      socialImageAlt: 'Jackywhq 个人主页分享图：Jacky 的插画头像与标语“日常，值得多看一眼。”',
       title: 'Jackywhq | 个人主页',
     };
 
@@ -381,6 +387,12 @@ test('emits self-canonical localized metadata and reciprocal alternates', { tag:
     'content',
     expected.socialImage,
   );
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '630');
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+  const socialImageResponse = await page.request.get(new URL(expected.socialImage).pathname);
+  expect(socialImageResponse.status()).toBe(200);
+  expect(socialImageResponse.headers()['content-type']).toBe('image/png');
   await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
     'content',
     expected.socialImageAlt,
@@ -692,4 +704,46 @@ test('keeps the Chinese site bilingual and the English site English-only', async
       /^构建于\d{4}年\d{1,2}月\d{1,2}日 \([0-9a-f]{6}\)$/,
     );
   }
+});
+
+test('serves a localized 404 page that is excluded from indexing', { tag: '@once' }, async ({ page }) => {
+  const response = await page.goto('/this-page-does-not-exist/');
+  expect(response?.status()).toBe(404);
+
+  await expect(page).toHaveTitle(expected.notFoundTitle);
+  await expect(page.locator('html')).toHaveAttribute('lang', expected.htmlLang);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(expected.notFoundHeading);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: expected.notFoundHomeLink })).toHaveAttribute(
+    'href',
+    expected.canonical,
+  );
+
+  const sitemap = await page.request.get('/sitemap-0.xml');
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).not.toContain('404');
+});
+
+test('runs under the production security headers without CSP violations', async ({ page }) => {
+  const violations: string[] = [];
+  page.on('console', (message) => {
+    if (/Content Security Policy/i.test(message.text())) violations.push(message.text());
+  });
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      console.error(`Content Security Policy violation: ${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+
+  const response = await page.goto('/');
+  const headers = response?.headers() ?? {};
+  expect(headers['content-security-policy']).toContain("default-src 'self'");
+  expect(headers['x-content-type-options']).toBe('nosniff');
+
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('[data-photo-story]').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-photo-story]')).toHaveAttribute('data-visible-count', /^\d+$/);
+  expect(violations).toEqual([]);
 });

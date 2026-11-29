@@ -7,6 +7,27 @@ const port = Number.parseInt(process.argv[2] ?? '4321', 10);
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const outputDirectory = process.env.PLAYWRIGHT_DIST_DIR?.trim() || 'dist';
 const root = resolve(projectRoot, outputDirectory);
+// Mirror the platform response headers so browser tests run under the production CSP.
+const parseHeadersFile = async (path) => {
+  try {
+    const headers = {};
+    let inGlobalBlock = false;
+    for (const line of (await readFile(path, 'utf8')).split('\n')) {
+      if (!line.trim() || line.trimStart().startsWith('#')) continue;
+      if (!/^\s/.test(line)) {
+        inGlobalBlock = line.trim() === '/*';
+        continue;
+      }
+      if (!inGlobalBlock) continue;
+      const separator = line.indexOf(':');
+      headers[line.slice(0, separator).trim()] = line.slice(separator + 1).trim();
+    }
+    return headers;
+  } catch {
+    return {};
+  }
+};
+const platformHeaders = await parseHeadersFile(resolve(root, '_headers'));
 const contentTypes = new Map([
   ['.avif', 'image/avif'],
   ['.css', 'text/css; charset=utf-8'],
@@ -37,13 +58,20 @@ const server = createServer(async (request, response) => {
     const finalPath = fileStat.isDirectory() ? resolve(filePath, 'index.html') : filePath;
     const body = await readFile(finalPath);
     response.writeHead(200, {
+      ...platformHeaders,
       'Content-Type': contentTypes.get(extname(finalPath)) ?? 'application/octet-stream',
       'Cache-Control': 'no-store',
     });
     response.end(body);
   } catch {
-    response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    response.end('Not found');
+    try {
+      const notFoundPage = await readFile(resolve(root, '404.html'));
+      response.writeHead(404, { ...platformHeaders, 'Content-Type': 'text/html; charset=utf-8' });
+      response.end(notFoundPage);
+    } catch {
+      response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.end('Not found');
+    }
   }
 });
 

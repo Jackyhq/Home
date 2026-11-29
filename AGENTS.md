@@ -28,7 +28,7 @@ Vercel 项目 `new-home` 的 `https://jackyw.vercel.app` 是中文版验证站�
 - `src/styles/global.css`：全站设计 token、组件样式与响应式规则。
 - `src/lib/`：相片 schema、快照加载、布局纯函数与构建元数据。
 - `src/data/`：已提交的相片快照与临时双语文案覆盖。
-- `scripts/`：相片同步、静态产物服务器与文档检查。
+- `scripts/`：相片同步、分享图生成、静态产物服务器与文档检查。
 - `tests/`：Playwright 页面、响应式、无障碍与双版本回归。
 - `docs/`：公开的开发、部署、数据契约和授权说明。
 - `.local/`：仅保留在本地的讨论、历史规范、QA、截图和个人路线图；已被 Git 忽略，不得上传、提交或作为公开文档依赖。
