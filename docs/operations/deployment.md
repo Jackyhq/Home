@@ -1,6 +1,6 @@
 # 部署运维
 
-最近审阅：2026-10-14
+最近审阅：2026-11-29
 
 ## 架构关系
 
@@ -62,6 +62,16 @@ ESA 的安装命令、构建命令和静态资源目录同时保存在仓库根�
 `jackyw.cn` 以 `zh-CN` 为文档主语言，保留 Welcome 双语文案、英文展示级章节标题与中文副标题；导航、About 正文、相片数量提示、摄影入口和相片标题使用中文；`jackyw.uk` 以 `en` 为文档语言，只输出英文界面与正文。两版均使用自指 canonical，并互相声明 `hreflang=zh-CN`、`hreflang=en` 与指向中文版的 `x-default`，同时提供显式站点切换链接。相片清单固定为 `https://photo.jackyw.cn/photos-manifest.json`。作者的统计 ID、域名与身份信息维护在 `src/content/personal.ts`，由 `src/config/site.ts` 组装；客户端只在对应的规范主机名下加载统计脚本。
 
 Git 提供商授权由 Cloudflare、ESA 与 Vercel 各自管理。平台只需读取源仓库并执行构建，不需要 GitHub Actions 发布密钥；连接失效时，只恢复完成构建所需的最小权限。
+
+## 响应头、404 与分享图
+
+安全响应头同时维护在 `public/_headers`（Cloudflare Pages）和 `vercel.json` 的 `headers`（Vercel）中，内容必须一致；`pnpm test:unit` 中的 `security-headers.test.ts` 会比对两者。当前包括 Content-Security-Policy、HSTS（不含子域名）、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy` 与 `Permissions-Policy`。CSP 只放行站内资源、`photo.jackyw.cn` 缩略图与 Google Analytics；新增外部资源时须同步修改两个文件。站点包含 `is:inline` 脚本、JSON-LD 与内联 `style` 属性，因此 `script-src` 与 `style-src` 暂时保留 `'unsafe-inline'`。本地静态服务器 `scripts/serve-dist.mjs` 会读取产物中的 `_headers`，Playwright 回归因此在同一 CSP 下运行，并检查没有 CSP 违规。
+
+ESA Pages 是否读取 `_headers` 未经确认；如需为 `jackyw.cn` 设置相同响应头，应在 ESA 控制台按上述内容配置，并在 `curl -I https://jackyw.cn/` 中核对。
+
+两版都会生成 `404.html`。Cloudflare Pages 与 Vercel 对不存在的路径自动返回该页面和 404 状态；该页面输出 `noindex`，不声明 canonical、hreflang 与结构化数据，也不进入站点地图。
+
+`og:image` 与 `twitter:image` 使用 1200×630 的 `public/og-image-zh.png` 与 `public/og-image-en.png`，`twitter:card` 为 `summary_large_image`。修改名字、标语或头像后运行 `node scripts/render-social-images.mjs` 重新生成并审阅两张图片；中文字形取决于本机 CJK 字体（macOS 使用苹方）。
 
 ## 分析统计与跨域链接
 

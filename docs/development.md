@@ -1,6 +1,6 @@
 # 开发指南
 
-最近审阅：2026-11-20
+最近审阅：2026-11-29
 
 ## 前置条件
 
@@ -38,6 +38,7 @@ pnpm exec playwright install chromium
 | `pnpm test:e2e:en` | 针对已有的 `dist-en/` 运行英文版本地化与 SEO 回归；不会自动重建 |
 | `pnpm docs:check` | 校验本地 Markdown 链接 |
 | `pnpm photos:sync` | 从正式 photos manifest 提取最新 30 张并替换已提交快照 |
+| `node scripts/render-social-images.mjs` | 重新生成 `public/` 中的 1200×630 中英文分享图；需要 Playwright Chromium，可用 `CHROMIUM_PATH` 指定浏览器 |
 
 设置 `PLAYWRIGHT_BASE_URL` 可测试已经运行的部署；在此模式下，Playwright 不会启动本地 `dist/` 服务器。分析脚本检查按受测页面的主机名判断是否应发起加载请求，正式规范域名与本地预览都可使用；请求仍会被测试拦截，不发送正式分析数据。设置 `PW_VERBOSE=1` 可输出带名称的本地测试结果。
 

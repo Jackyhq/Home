@@ -15,6 +15,7 @@ AGPL**. All rights in that content are reserved by its respective rights holders
 | Photographs, photo titles, descriptions, timestamps and author-curated photo data | `src/data/`; photographs linked from the independent photo archive |
 | Avatars and personal artwork | `src/assets/` |
 | Personal site icons | `public/apple-touch-icon.png`, `public/favicon.ico` |
+| Social share images | `public/og-image-zh.png`, `public/og-image-en.png` |
 | Copies of the above content in tests, documentation or generated pages | The same content remains reserved wherever it appears |
 
 The rights holders permit copying the included personal content solely for
