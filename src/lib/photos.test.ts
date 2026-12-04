@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { featuredPhotosSchema, photoSchema } from './photo-schema';
-import { featuredPhotos } from './photos';
+import { featuredPhotos, localizePhotoArchiveUrl } from './photos';
 
 const hasIssueAt = (issues: { path: PropertyKey[] }[], expectedPath: PropertyKey[]) =>
   issues.some(({ path }) => path.join('.') === expectedPath.join('.'));
@@ -142,4 +142,17 @@ test('rejects totals smaller than the snapshot', () => {
 
   assert.equal(result.success, false);
   assert.equal(!result.success && hasIssueAt(result.error.issues, ['totalPhotos']), true);
+});
+
+test('points English links at the photo archive English pages', () => {
+  assert.equal(localizePhotoArchiveUrl('https://photo.jackyw.cn', 'en'), 'https://photo.jackyw.cn/en/');
+  assert.equal(
+    localizePhotoArchiveUrl('https://photo.jackyw.cn/photos/20260823082234/', 'en'),
+    'https://photo.jackyw.cn/en/photos/20260823082234/',
+  );
+  assert.equal(localizePhotoArchiveUrl('https://photo.jackyw.cn', 'zh-CN'), 'https://photo.jackyw.cn');
+  assert.equal(
+    localizePhotoArchiveUrl('https://photo.jackyw.cn/photos/20260823082234/', 'zh-CN'),
+    'https://photo.jackyw.cn/photos/20260823082234/',
+  );
 });
