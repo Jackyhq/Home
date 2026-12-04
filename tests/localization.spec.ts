@@ -4,6 +4,7 @@ import { mapSiteOrigin, mockExternalRequests } from './helpers/network';
 const isEnglish = process.env.PLAYWRIGHT_SITE_LOCALE === 'en';
 const expected = isEnglish
   ? {
+      photoArchive: 'https://photo.jackyw.cn/en/',
       alternateHref: 'https://jackyw.cn/',
       alternateHreflang: 'zh-CN',
       canonical: 'https://jackyw.uk/',
@@ -22,6 +23,7 @@ const expected = isEnglish
       title: 'Jackywhq | Personal Website',
     }
   : {
+      photoArchive: 'https://photo.jackyw.cn/',
       alternateHref: 'https://jackyw.uk/',
       alternateHreflang: 'en',
       canonical: 'https://jackyw.cn/',
@@ -237,7 +239,7 @@ test('opens the authored photo archive URL with analytics blocked', async ({
   // This offline test covers the authored link, not remote GA cross-domain settings.
   const origin = new URL(expected.canonical).origin;
   await mapSiteOrigin(page, baseURL!, origin);
-  await context.route(/^https:\/\/photo\.jackyw\.cn\/(?:[?#].*)?$/, (route) =>
+  await context.route(/^https:\/\/photo\.jackyw\.cn\/(?:en\/)?(?:[?#].*)?$/, (route) =>
     route.fulfill({
       status: 200,
       contentType: 'text/html',
@@ -255,7 +257,7 @@ test('opens the authored photo archive URL with analytics blocked', async ({
         ? archiveLink.press('Enter')
         : isMobile ? archiveLink.tap() : archiveLink.click(),
     ]);
-    await expect(archive).toHaveURL('https://photo.jackyw.cn/');
+    await expect(archive).toHaveURL(expected.photoArchive);
     expect(page.url()).toBe(originalURL);
     await archive.close();
   }
@@ -570,6 +572,11 @@ test('keeps the Chinese site bilingual and the English site English-only', async
     await expect(page.locator('.photo-title > span[lang="en"]')).toHaveCount(30);
     await expect(page.locator('.photo-title > span[lang="zh-CN"]')).toHaveCount(0);
     await expect(page.locator('[data-photo-index="0"] .photo-title')).toHaveText('Curving Steps');
+    await expect(page.locator('[data-photo-index="0"] a')).toHaveAttribute(
+      'href',
+      'https://photo.jackyw.cn/en/photos/20260823082234/',
+    );
+    await expect(page.locator('.photo-archive-link')).toHaveAttribute('href', 'https://photo.jackyw.cn/en/');
     await expect(page.locator('[data-photo-index="0"] img')).toHaveAttribute('alt', /^Photographed/);
     await expect(page.locator('[data-photo-selection-en]')).toHaveText(englishSelection);
     await expect(page.locator('[data-photo-selection-zh]')).toHaveCount(0);
