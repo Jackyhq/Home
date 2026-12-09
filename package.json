@@ -33,17 +33,17 @@
     "test:e2e:photo": "playwright test --grep @photography"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.6",
-    "@fontsource-variable/geist": "^5.3.0",
-    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@iconify-json/ph": "^1.2.2",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "astro-icon": "^1.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   },
